@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "gen": 1796467200,
+  "tz": "America/Tijuana",
+  "from": "2026-12-01",
+  "to": "2027-01-31",
+  "ev": [
+    {"s": "2026-12-02T10:00", "e": "2026-12-02T11:30", "a": 0, "t": "Reunión de laboratorio", "l": "Sala de juntas", "c": "Trabajo"},
+    {"s": "2026-12-04", "e": "2026-12-07", "a": 1, "t": "Congreso de control", "l": "Ensenada", "c": "Trabajo"},
+    {"s": "2026-12-05T09:00", "e": "2026-12-05T10:00", "a": 0, "t": "Desayuno con el equipo", "l": "Café del centro", "c": "Personal"},
+    {"s": "2026-12-05T12:00", "e": "2026-12-05T13:30", "a": 0, "t": "Clase de Señales y sistemas", "l": "Aula 204", "d": "Tema: transformada de Fourier. Llevar los ejemplos con sliders.", "c": "Docencia"},
+    {"s": "2026-12-05T17:00", "e": "2026-12-05T18:00", "a": 0, "t": "Llamada con coautores del artículo de campos potenciales", "d": "Revisar comentarios del revisor 2 y decidir qué experimentos repetir antes de la fecha límite.", "c": "Trabajo"},
+    {"s": "2026-12-06T22:00", "e": "2026-12-07T00:00", "a": 0, "t": "Cena", "c": "Personal"},
+    {"s": "2026-12-07T08:00", "e": "2026-12-07T09:00", "a": 0, "t": "Vuelo de prueba con drones", "l": "Laboratorio virtual", "c": "Trabajo"},
+    {"s": "2026-12-07T11:00", "e": "2026-12-07T12:00", "a": 0, "t": "Asesoría de tesis", "c": "Docencia"},
+    {"s": "2026-12-07T13:00", "e": "2026-12-07T14:00", "a": 0, "t": "Comida", "c": "Personal"},
+    {"s": "2026-12-07T16:00", "e": "2026-12-07T17:00", "a": 0, "t": "Seminario de sistemas complejos", "l": "Auditorio", "c": "Trabajo"},
+    {"s": "2026-12-07T18:30", "e": "2026-12-07T20:00", "a": 0, "t": "Partida de D&D", "c": "Personal"},
+    {"s": "2026-12-09T10:00", "e": "2026-12-09T11:00", "a": 0, "t": "Dentista", "l": "Consultorio", "c": "Personal"},
+    {"s": "2026-12-12", "e": "2026-12-13", "a": 1, "t": "Día festivo", "c": "Festivos"},
+    {"s": "2026-12-14T12:00", "e": "2026-12-14T13:30", "a": 0, "t": "Examen final", "l": "Aula 204", "c": "Docencia"},
+    {"s": "2026-12-18T19:00", "e": "2026-12-18T23:00", "a": 0, "t": "Posada del departamento", "c": "Trabajo"},
+    {"s": "2026-12-24", "e": "2026-12-26", "a": 1, "t": "Navidad", "c": "Festivos"},
+    {"s": "2026-12-31T23:00", "e": "2027-01-01T01:00", "a": 0, "t": "Fiesta de fin de año", "c": "Personal"},
+    {"s": "2027-01-06T09:00", "e": "2027-01-06T10:00", "a": 0, "t": "Regreso a clases", "c": "Docencia"},
+    {"s": "2027-01-15T10:00", "e": "2027-01-15T12:00", "a": 0, "t": "Entrega de reporte", "c": "Trabajo"}
+  ]
+}

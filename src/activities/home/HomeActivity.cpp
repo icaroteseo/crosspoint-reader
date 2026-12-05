@@ -30,6 +30,7 @@
 
 int HomeActivity::getMenuItemCount() const {
   int count = 4;  // File Browser, Library, File transfer, Settings
+  if (hasCalendarEntry()) count++;
   if (!recentBooks.empty()) {
     count += recentBooks.size();
   }
@@ -275,7 +276,9 @@ void HomeActivity::onEnter() {
   }
 
   const auto base = static_cast<int>(recentBooks.size());
-  selectorIndex = initialMenuItem == HomeMenuItem::NONE ? 0 : base + menuItemToIndex(initialMenuItem, slotItem());
+  selectorIndex = initialMenuItem == HomeMenuItem::NONE
+                      ? 0
+                      : base + menuItemToIndex(initialMenuItem, slotItem(), hasCalendarEntry());
 
   // Trigger first update
   requestUpdate();
@@ -337,12 +340,15 @@ void HomeActivity::loop() {
       return;
     }
     const int menuIndex = selectorIndex - static_cast<int>(recentBooks.size());
-    switch (indexToMenuItem(menuIndex, slotItem())) {
+    switch (indexToMenuItem(menuIndex, slotItem(), hasCalendarEntry())) {
       case HomeMenuItem::FILE_BROWSER:
         onFileBrowserOpen();
         break;
       case HomeMenuItem::LIBRARY:
         onLibraryOpen();
+        break;
+      case HomeMenuItem::CALENDAR:
+        onCalendarOpen();
         break;
       case HomeMenuItem::PLUGINS:
         onPluginsOpen();
@@ -575,6 +581,11 @@ void HomeActivity::render(RenderLock&&) {
     menuIcons.insert(menuIcons.begin() + 2, hasPlugins ? Plugins : Book);
   }
 
+  if (hasCalendarEntry()) {
+    menuItems.insert(menuItems.begin() + 2, tr(STR_CALENDAR));
+    menuIcons.insert(menuIcons.begin() + 2, Recent);
+  }
+
   if (metrics.homeContinueReadingInMenu && !recentBooks.empty()) {
     // Insert Continue Reading at the top if enabled in theme
     menuItems.insert(menuItems.begin(), tr(STR_CONTINUE_READING));
@@ -610,6 +621,8 @@ void HomeActivity::onRecentBookSelected(const std::string& path) { activityManag
 void HomeActivity::onFileBrowserOpen() { activityManager.goToFileBrowser(); }
 
 void HomeActivity::onLibraryOpen() { activityManager.goToLibrary(); }
+
+void HomeActivity::onCalendarOpen() { activityManager.goToCalendar(); }
 
 void HomeActivity::onSettingsOpen() { activityManager.goToSettings(); }
 
