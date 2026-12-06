@@ -90,6 +90,12 @@ if (parsedSize != fileSize) {
 
 ## `section.bin`
 
+### Version 78
+
+The binary layout is unchanged. Two HTML attributes now affect layout, so sections are rebuilt:
+`align="center"` or `align="right"` on a block or heading keeps that alignment whatever the
+Paragraph Alignment setting is, and `value` on `<li>` sets the number an ordered list item shows.
+
 ### Version 77
 
 The header gains a `publisherFonts` byte after `wordSpacingPercent` (0 off, 1 ignore

@@ -1,5 +1,6 @@
 #include "Epub.h"
 
+#include <Docx.h>
 #include <FsHelpers.h>
 #include <GifImageLayout.h>
 #include <GifLimitedWriter.h>
@@ -500,20 +501,25 @@ bool Epub::load(const bool buildIfMissing, const bool skipLoadingCss) {
 
   // Try to load existing cache first
   if (bookMetadataCache->load()) {
-    if (Txt::isTxtOrMd(filepath)) {
-      if (!Txt::validateCache(filepath, cachePath, bookMetadataCache->getCumulativeSize(0))) {
-        LOG_DBG("EBP", "TXT/MD cache invalid or outdated: %s", filepath.c_str());
+    const bool isDocx = Docx::isDocx(filepath);
+    if (isDocx || Txt::isTxtOrMd(filepath)) {
+      const size_t cachedSize = bookMetadataCache->getCumulativeSize(0);
+      const bool valid = isDocx ? Docx::validateCache(filepath, cachePath, cachedSize)
+                                : Txt::validateCache(filepath, cachePath, cachedSize);
+      if (!valid) {
+        LOG_DBG("EBP", "Converted document cache invalid or outdated: %s", filepath.c_str());
         if (!buildIfMissing) {
           return false;
         }
         bookMetadataCache = makeUniqueNoThrow<BookMetadataCache>(cachePath);
         if (!bookMetadataCache) {
-          LOG_ERR("EBP", "OOM: TXT/MD metadata cache");
+          LOG_ERR("EBP", "OOM: converted document metadata cache");
           return false;
         }
-        return Txt::buildTxtCache(filepath, cachePath, bookMetadataCache);
+        return isDocx ? Docx::buildCache(filepath, cachePath, bookMetadataCache)
+                      : Txt::buildTxtCache(filepath, cachePath, bookMetadataCache);
       }
-      LOG_DBG("EBP", "Loaded TXT/MD from cache: %s", filepath.c_str());
+      LOG_DBG("EBP", "Loaded converted document from cache: %s", filepath.c_str());
       return true;
     }
     if (!skipLoadingCss) {
@@ -573,6 +579,9 @@ bool Epub::load(const bool buildIfMissing, const bool skipLoadingCss) {
 
   if (Txt::isTxtOrMd(filepath)) {
     return Txt::buildTxtCache(filepath, cachePath, bookMetadataCache);
+  }
+  if (Docx::isDocx(filepath)) {
+    return Docx::buildCache(filepath, cachePath, bookMetadataCache);
   }
 
   // Cache doesn't exist or is invalid, build it
@@ -700,6 +709,11 @@ bool Epub::loadMetadata(std::string& title, std::string& author) {
     LOG_ERR("EBP", "Could not allocate metadata cache reader");
   }
   metadataCache.reset();
+
+  if (Docx::isDocx(filepath)) {
+    Docx::readMetadata(filepath, title, author);
+    return true;
+  }
 
   ZipFile zip(filepath);
   if (!zip.open()) {
@@ -896,7 +910,7 @@ bool Epub::generateCoverBmp(bool cropped, bool originalThresholds) const {
     return false;
   }
 
-  if (Txt::isTxtOrMd(filepath)) {
+  if (Txt::isTxtOrMd(filepath) || Docx::isDocx(filepath)) {
     return Txt::convertCoverImageToBmp(coverImageHref, getCoverBmpPath(cropped, originalThresholds), 0, cropped,
                                        originalThresholds);
   }
@@ -989,7 +1003,7 @@ bool Epub::generateThumbBmp(int height) const {
 
 bool Epub::generateThumbBmpFromSource(int height) {
   if (Storage.exists(getThumbBmpPath(height).c_str())) return true;
-  if (Txt::isTxtOrMd(filepath)) {
+  if (Txt::isTxtOrMd(filepath) || Docx::isDocx(filepath)) {
     std::string companionCover = Txt::findCompanionCoverImage(filepath);
     if (companionCover.empty()) return false;
     setupCacheDir();
@@ -1030,7 +1044,7 @@ bool Epub::generateThumbBmpForCover(int height, const std::string& coverImageHre
     return false;
   }
 
-  if (Txt::isTxtOrMd(filepath)) {
+  if (Txt::isTxtOrMd(filepath) || Docx::isDocx(filepath)) {
     return Txt::convertCoverImageToBmp(coverImageHref, getThumbBmpPath(height), height);
   }
 
@@ -1169,6 +1183,11 @@ bool Epub::readItemContentsToStream(const std::string& itemHref, Print& out, con
   }
 
   const std::string path = FsHelpers::normalisePath(itemHref);
+
+  // Only the document part is converted; images are read from the archive as they are.
+  if (path == Docx::DOCUMENT_PATH && Docx::isDocx(filepath)) {
+    return Docx::streamToHtml(filepath, out);
+  }
 
   if (decryptor && decryptor->isEncrypted(path)) {
     auto append = [](void* context, const uint8_t* data, size_t size) {

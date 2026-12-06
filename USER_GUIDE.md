@@ -121,6 +121,14 @@ See [Reading Mode](#4-reading-mode) below for more information.
 
 The Browse Files screen acts as a file and folder browser. The full path to the current directory is shown at the top of the screen. File extensions are displayed alongside each filename (turn off **Show File Extensions** in **Settings → System** to give names the full row; files that differ only by extension, such as `book.epub` and `book.xtc`, then look alike), and directories are shown with brackets (e.g. `[folder-name]`). Hidden directories (those beginning with `.`) are also visible.
 
+Besides `.epub` and `.xtc`/`.xtch` books, the reader opens these documents with the same fonts, bookmarks and reading progress:
+
+* **`.txt`**: plain text, shown as written.
+* **`.md` (Markdown)**: headings, bold, italic and struck-through text, lists, quotes, code blocks and simple tables. Links and images show their text only.
+* **`.docx` (Word)**: headings, bold, italic, underlined and struck-through text, lists, tables, and JPEG or PNG images (other image types show as `[image]`). Footnotes, text boxes, headers and footers are left out, and the older `.doc` format is not supported.
+
+A document's cover is an image in the same folder with the same name (for example `notes.jpg` next to `notes.docx`) or named `cover`.
+
 * **Navigate List:** Use **Left** (or **Side Up**), or **Right** (or **Side Down**) to move the selection cursor up and down through folders and books. You can also long-press these buttons to scroll a full page up or down.
 * **Open Selection:** Press **Confirm** to open a folder or start reading a selected book. Selecting a `.bmp` file will open the image viewer.
 * **Delete Files or Folders:** Hold and release **Confirm** to delete the selected file or folder. You will be given an option to either confirm or cancel. Multiple files can be selected for deletion in a single operation.
@@ -282,7 +290,7 @@ Settings are grouped into **System**, **Display**, **Reader**, **Controls**, **L
 
 - **Reader Screen Margin**: Controls the screen margins in Reading Mode between 5 and 40 pixels in 5-pixel increments.
 
-- **Reader Paragraph Alignment**: Set the alignment of paragraphs; options are "Justified" (default), "Left", "Center", or "Right".
+- **Reader Paragraph Alignment**: Set the alignment of paragraphs; options are "Justified" (default), "Left", "Center", or "Right". Paragraphs that a Word document centers or right-aligns, and blocks an EPUB marks with the HTML `align` attribute, keep that alignment.
 
 - **Embedded Style**: Whether to use the EPUB file's embedded HTML and CSS stylisation and formatting; options are "ON" or "OFF".
 

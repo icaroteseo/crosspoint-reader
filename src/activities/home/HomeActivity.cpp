@@ -145,7 +145,7 @@ void HomeActivity::loadGridCover(RecentBook& book, int height, bool& showingLoad
     const auto thumbPath = epub->getThumbBmpPath(height);
     if (Storage.exists(thumbPath.c_str())) return;
 
-    const bool isTextBook = Txt::isTxtOrMd(book.path);
+    const bool isTextBook = Txt::isTxtOrMd(book.path) || FsHelpers::hasDocxExtension(book.path);
     const auto companionCover = isTextBook ? Txt::findCompanionCoverImage(book.path) : std::string();
     if (isTextBook && companionCover.empty()) {
       book.coverBmpPath.clear();

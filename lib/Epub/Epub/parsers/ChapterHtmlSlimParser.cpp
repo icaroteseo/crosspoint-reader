@@ -1514,11 +1514,20 @@ void XMLCALL ChapterHtmlSlimParser::startElement(void* userData, const XML_Char*
   std::string styleAttr;
   std::string dirAttr;
   const char* idAttr = "";
+  // The HTML align attribute on a block. Unlike CSS text-align it also applies when the
+  // reader's own paragraph alignment is set, so converted documents keep centered lines.
+  CssTextAlign alignAttr = CssTextAlign::None;
+  int listItemValue = 0;  // <li value="N">: the number this item shows; later items count on from it
   bool hasHiddenAttr = false;
   if (atts != nullptr) {
     for (int i = 0; atts[i]; i += 2) {
       if (strcmp(atts[i], "class") == 0) {
         classAttr = atts[i + 1];
+      } else if (strcmp(atts[i], "value") == 0 && strcmp(name, "li") == 0) {
+        listItemValue = std::clamp(atoi(atts[i + 1]), 0, 9999);
+      } else if (strcmp(atts[i], "align") == 0) {
+        if (strcmp(atts[i + 1], "center") == 0) alignAttr = CssTextAlign::Center;
+        if (strcmp(atts[i + 1], "right") == 0) alignAttr = CssTextAlign::Right;
       } else if (strcmp(atts[i], "style") == 0) {
         styleAttr = atts[i + 1];
       } else if (strcmp(atts[i], "id") == 0) {
@@ -2205,8 +2214,12 @@ void XMLCALL ChapterHtmlSlimParser::startElement(void* userData, const XML_Char*
   }
 
   const float emSize = static_cast<float>(self->renderer.getFontAscenderSize(self->fontId));
-  const auto userAlignmentBlockStyle = BlockStyle::fromCssStyle(
+  auto userAlignmentBlockStyle = BlockStyle::fromCssStyle(
       cssStyle, emSize, static_cast<CssTextAlign>(self->paragraphAlignment), self->viewportWidth);
+  if (alignAttr != CssTextAlign::None) {
+    userAlignmentBlockStyle.alignment = alignAttr;
+    userAlignmentBlockStyle.textAlignDefined = true;
+  }
 
   if (strcmp(name, "hr") == 0) {
     auto hrBlockStyle = BlockStyle::fromCssStyle(cssStyle, emSize, CssTextAlign::Left, self->viewportWidth);
@@ -2239,6 +2252,7 @@ void XMLCALL ChapterHtmlSlimParser::startElement(void* userData, const XML_Char*
     if (self->embeddedStyle && cssStyle.hasTextAlign()) {
       headerBlockStyle.alignment = cssStyle.textAlign;
     }
+    if (alignAttr != CssTextAlign::None) headerBlockStyle.alignment = alignAttr;
     self->applyBlockFontScale(headerBlockStyle, cssStyle, name);
     headerBlockStyle.keepWithNext = true;
     self->headingDepth = std::min(self->headingDepth, self->depth);
@@ -2287,7 +2301,11 @@ void XMLCALL ChapterHtmlSlimParser::startElement(void* userData, const XML_Char*
         if (!self->listStack.empty() && self->listStack.back().styleNone) {
           // No marker: leave the block empty so it behaves like a normal paragraph.
         } else if (!self->listStack.empty() && self->listStack.back().ordered) {
-          self->listStack.back().counter += 1;
+          if (listItemValue > 0) {
+            self->listStack.back().counter = listItemValue;
+          } else {
+            self->listStack.back().counter += 1;
+          }
           char marker[16];
           snprintf(marker, sizeof(marker), "%d.", self->listStack.back().counter);
           self->currentTextBlock->addWord(marker, EpdFontFamily::REGULAR, false, false, self->visibleTextOffset);

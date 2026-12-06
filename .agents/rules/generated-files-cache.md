@@ -84,7 +84,7 @@ completed and partial caches after a format change.
 
 ### Other persistent contracts
 
-- TXT/Markdown use `lib/Txt/TxtToHtml` and the EPUB layout/reader pipeline.
+- TXT/Markdown use `lib/Txt/TxtToHtml`, and Word `.docx` uses `lib/Docx`, with the EPUB layout/reader pipeline.
   Include them in parser, layout, progress, and cache verification.
 - `/.crosspoint/library.idx` has independent format/fold versions, freshness,
   and rebuild rules: see the CLX1 section of [file-formats.md](../../docs/file-formats.md)

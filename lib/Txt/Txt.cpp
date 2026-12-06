@@ -166,7 +166,14 @@ bool Txt::validateCache(const std::string& filepath, const std::string& cachePat
 
 bool Txt::buildTxtCache(const std::string& filepath, const std::string& cachePath,
                         std::unique_ptr<BookMetadataCache>& bookMetadataCache) {
-  LOG_DBG("TXT", "Building metadata cache for TXT: %s", filepath.c_str());
+  return buildSingleChapterCache(filepath, cachePath, bookMetadataCache, "content.html",
+                                 FsHelpers::getFileNameWithoutExtension(filepath), "");
+}
+
+bool Txt::buildSingleChapterCache(const std::string& filepath, const std::string& cachePath,
+                                  std::unique_ptr<BookMetadataCache>& bookMetadataCache, const char* chapterHref,
+                                  const std::string& title, const std::string& author) {
+  LOG_DBG("TXT", "Building metadata cache for: %s", filepath.c_str());
 
   if (!Storage.exists(cachePath.c_str())) {
     Storage.mkdir(cachePath.c_str());
@@ -184,7 +191,7 @@ bool Txt::buildTxtCache(const std::string& filepath, const std::string& cachePat
     return false;
   }
 
-  bookMetadataCache->createSpineEntry("content.html");
+  bookMetadataCache->createSpineEntry(chapterHref);
 
   if (!bookMetadataCache->endContentOpfPass()) {
     LOG_ERR("TXT", "Could not end writing content.opf pass");
@@ -196,8 +203,7 @@ bool Txt::buildTxtCache(const std::string& filepath, const std::string& cachePat
     return false;
   }
 
-  std::string title = FsHelpers::getFileNameWithoutExtension(filepath);
-  bookMetadataCache->createTocEntry(title, "content.html", "", 0);
+  bookMetadataCache->createTocEntry(title, chapterHref, "", 0);
 
   if (!bookMetadataCache->endTocPass()) {
     LOG_ERR("TXT", "Could not end writing toc pass");
@@ -211,6 +217,7 @@ bool Txt::buildTxtCache(const std::string& filepath, const std::string& cachePat
 
   BookMetadataCache::BookMetadata bookMetadata;
   bookMetadata.title = utf8ComposeNfc(title);
+  bookMetadata.author = utf8ComposeNfc(author);
   bookMetadata.language = "en";
 
   std::string companionCover = findCompanionCoverImage(filepath);

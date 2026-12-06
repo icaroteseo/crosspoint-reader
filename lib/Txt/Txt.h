@@ -19,4 +19,9 @@ class Txt {
                                      bool cropped = false, bool originalThresholds = false);
   static bool buildTxtCache(const std::string& filepath, const std::string& cachePath,
                             std::unique_ptr<BookMetadataCache>& bookMetadataCache);
+  // Writes book.bin for a document shown as one chapter. `chapterHref` names the content that
+  // Epub::readItemContentsToStream converts to HTML. The cover is an image next to the file.
+  static bool buildSingleChapterCache(const std::string& filepath, const std::string& cachePath,
+                                      std::unique_ptr<BookMetadataCache>& bookMetadataCache, const char* chapterHref,
+                                      const std::string& title, const std::string& author);
 };
