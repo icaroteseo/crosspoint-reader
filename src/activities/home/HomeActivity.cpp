@@ -478,11 +478,26 @@ void HomeActivity::loop() {
   // Row height from the theme, not the metrics table: RoundedRaff draws
   // font-derived rows and the touch grid must match the visuals exactly.
   const int menuRowHeight = GUI.getMenuRowHeight(renderer);
-  const auto menuTouch = mappedInput.rowTouch(menuRow, menuTop, menuRowHeight + metrics.menuSpacing, renderedMenuCount,
-                                              0, INT32_MAX, menuRowHeight);
+  // Same grid as drawButtonMenu: equal columns inside the content side padding,
+  // separated by menuSpacing. One column spans the full width as before.
+  const int menuColumns = GUI.getMenuColumns();
+  const int menuRows = (renderedMenuCount + menuColumns - 1) / menuColumns;
+  const int menuColumnWidth =
+      (content.width - 2 * metrics.contentSidePadding - metrics.menuSpacing * (menuColumns - 1)) / menuColumns;
+  auto menuTouch = MappedInputManager::RowTouch::None;
+  int menuItem = -1;
+  for (int col = 0; col < menuColumns && menuTouch == MappedInputManager::RowTouch::None; ++col) {
+    const int colLeft = content.x + metrics.contentSidePadding + col * (menuColumnWidth + metrics.menuSpacing);
+    menuTouch = mappedInput.rowTouch(menuRow, menuTop, menuRowHeight + metrics.menuSpacing, menuRows,
+                                     menuColumns == 1 ? 0 : colLeft,
+                                     menuColumns == 1 ? INT32_MAX : colLeft + menuColumnWidth, menuRowHeight);
+    menuItem = menuRow * menuColumns + col;
+    // The last row may be partly empty.
+    if (menuItem >= renderedMenuCount) menuTouch = MappedInputManager::RowTouch::None;
+  }
   if (menuTouch != MappedInputManager::RowTouch::None) {
     const int touchedIndex =
-        metrics.homeContinueReadingInMenu ? menuRow : menuRow + static_cast<int>(recentBooks.size());
+        metrics.homeContinueReadingInMenu ? menuItem : menuItem + static_cast<int>(recentBooks.size());
     if (menuTouch == MappedInputManager::RowTouch::Down) {
       if (selectorIndex != touchedIndex) {
         selectorIndex = touchedIndex;

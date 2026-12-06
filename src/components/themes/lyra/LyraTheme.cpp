@@ -329,10 +329,30 @@ void LyraTheme::drawEmptyRecents(const GfxRenderer& renderer, const Rect rect) c
 void LyraTheme::drawButtonMenu(GfxRenderer& renderer, Rect rect, int buttonCount, int selectedIndex,
                                const std::function<std::string(int index)>& buttonLabel,
                                const std::function<UIIcon(int index)>& rowIcon) const {
+  // Two-column grid, filled left to right then down. HomeActivity builds its
+  // touch grid from the same column count, spacing and row height.
+  const int columns = getMenuColumns();
+  const int gap = LyraMetrics::values.menuSpacing;
+  const int tileWidth = (rect.width - LyraMetrics::values.contentSidePadding * 2 - gap * (columns - 1)) / columns;
+  constexpr int tilePadding = 12;
+  constexpr int tileEndPadding = 4;
+  constexpr int iconGap = 6;
+
+  // Half-width tiles: every label shares one font, stepped down a size when
+  // any of them does not fit, so the grid never mixes sizes.
+  const int labelWidth =
+      tileWidth - tilePadding - tileEndPadding - (rowIcon != nullptr ? mainMenuIconSize + iconGap : 0);
+  int fontId = UI_12_FONT_ID;
   for (int i = 0; i < buttonCount; ++i) {
-    int tileWidth = rect.width - LyraMetrics::values.contentSidePadding * 2;
-    Rect tileRect = Rect{rect.x + LyraMetrics::values.contentSidePadding,
-                         rect.y + i * (LyraMetrics::values.menuRowHeight + LyraMetrics::values.menuSpacing), tileWidth,
+    if (renderer.getTextWidth(fontId, buttonLabel(i).c_str()) > labelWidth) {
+      fontId = UI_10_FONT_ID;
+      break;
+    }
+  }
+
+  for (int i = 0; i < buttonCount; ++i) {
+    Rect tileRect = Rect{rect.x + LyraMetrics::values.contentSidePadding + (i % columns) * (tileWidth + gap),
+                         rect.y + (i / columns) * (LyraMetrics::values.menuRowHeight + gap), tileWidth,
                          LyraMetrics::values.menuRowHeight};
 
     const bool selected = selectedIndex == i;
@@ -342,20 +362,22 @@ void LyraTheme::drawButtonMenu(GfxRenderer& renderer, Rect rect, int buttonCount
     }
 
     std::string labelStr = buttonLabel(i);
-    const char* label = labelStr.c_str();
-    int textX = tileRect.x + 16;
-    const int lineHeight = renderer.getLineHeight(UI_12_FONT_ID);
-    const int textY = tileRect.y + (LyraMetrics::values.menuRowHeight - lineHeight) / 2;
+    int textX = tileRect.x + tilePadding;
 
     if (rowIcon != nullptr) {
       UIIcon icon = rowIcon(i);
       const uint8_t* iconBitmap = iconForName(icon);
       if (iconBitmap != nullptr) {
-        renderer.drawIcon(iconBitmap, textX, textY, mainMenuIconSize);
-        textX += mainMenuIconSize + hPaddingInSelection + 2;
+        renderer.drawIcon(iconBitmap, textX, tileRect.y + (tileRect.height - mainMenuIconSize) / 2, mainMenuIconSize);
       }
+      // Labels stay aligned even when a row has no icon.
+      textX += mainMenuIconSize + iconGap;
     }
 
-    renderer.drawText(UI_12_FONT_ID, textX, textY, label, true);
+    if (fontId != UI_12_FONT_ID) {
+      labelStr = renderer.truncatedText(fontId, labelStr.c_str(), labelWidth, EpdFontFamily::REGULAR);
+    }
+    const int textY = tileRect.y + (tileRect.height - renderer.getLineHeight(fontId)) / 2;
+    renderer.drawText(fontId, textX, textY, labelStr.c_str(), true);
   }
 }
