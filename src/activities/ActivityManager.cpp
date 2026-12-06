@@ -37,6 +37,7 @@
 #include "util/BmpViewerActivity.h"
 #include "util/FrontlightPanelActivity.h"
 #include "util/FullScreenMessageActivity.h"
+#include "weather/WeatherActivity.h"
 
 static portMUX_TYPE activityManagerSpinlock = portMUX_INITIALIZER_UNLOCKED;
 
@@ -343,6 +344,15 @@ void ActivityManager::goToTodo() {
   replaceActivity(std::move(activity));
 }
 
+void ActivityManager::goToWeather() {
+  auto activity = makeUniqueNoThrow<WeatherActivity>(renderer, mappedInput);
+  if (!activity) {
+    LOG_ERR("ACT", "OOM: weather activity");
+    return;
+  }
+  replaceActivity(std::move(activity));
+}
+
 void ActivityManager::goToBrowser() {
   const auto& servers = OPDS_STORE.getServers();
   // Skip the server picker when there's only one server configured
@@ -402,6 +412,8 @@ void ActivityManager::goHome(HomeMenuItem initialMenuItem, bool cleanInitialRefr
       initialMenuItem = HomeMenuItem::CALENDAR;
     } else if (activityName == "Todo") {
       initialMenuItem = HomeMenuItem::TODO;
+    } else if (activityName == "Weather") {
+      initialMenuItem = HomeMenuItem::WEATHER;
     } else if (activityName == "PluginCatalog") {
       initialMenuItem = HomeMenuItem::PLUGINS;
     } else if (activityName == "OpdsBookBrowser") {

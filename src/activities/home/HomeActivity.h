@@ -1,4 +1,7 @@
 #pragma once
+#include <WeatherData.h>
+
+#include <cstdint>
 #include <functional>
 #include <vector>
 
@@ -26,9 +29,15 @@ class HomeActivity final : public Activity {
     if (hasPlugins) return HomeMenuItem::PLUGINS;
     return hasOpdsServers ? HomeMenuItem::OPDS_BROWSER : HomeMenuItem::NONE;
   }
-  // The cover grid home has a fixed tab bar, so only the list home offers Calendar and To-do.
+  // The cover grid home has a fixed tab bar, so only the list home offers Calendar, To-do and Weather.
   bool hasCalendarEntry() const { return !coverGridUi; }
   bool hasContinueReading = false;
+  // Current-hour weather for the top band, from the forecast stored by the Weather screen.
+  bool weatherKnown = false;
+  int16_t weatherTemp = 0;
+  weather::IconKind weatherIcon = weather::IconKind::CLOUD;
+  void loadWeatherSummary();
+  void drawWeatherSummary() const;
   int continueReadingProgress = -1;
   bool coverRendered = false;      // Track if cover has been rendered once
   bool coverBufferStored = false;  // Track if cover buffer is stored
@@ -59,6 +68,8 @@ class HomeActivity final : public Activity {
       ++i;
       if (item == HomeMenuItem::TODO) return i;
       ++i;
+      if (item == HomeMenuItem::WEATHER) return i;
+      ++i;
     }
     if (slot != HomeMenuItem::NONE && item == slot) return i;
     if (item == HomeMenuItem::PLUGINS) return 0;
@@ -77,6 +88,7 @@ class HomeActivity final : public Activity {
     if (idx == i++) return HomeMenuItem::LIBRARY;
     if (calendar && idx == i++) return HomeMenuItem::CALENDAR;
     if (calendar && idx == i++) return HomeMenuItem::TODO;
+    if (calendar && idx == i++) return HomeMenuItem::WEATHER;
     if (slot != HomeMenuItem::NONE && idx == i++) return slot;
     if (idx == i++) return HomeMenuItem::FILE_TRANSFER;
     if (idx == i) return HomeMenuItem::SETTINGS_MENU;
@@ -87,6 +99,7 @@ class HomeActivity final : public Activity {
   void onLibraryOpen();
   void onCalendarOpen();
   void onTodoOpen();
+  void onWeatherOpen();
   void onSettingsOpen();
   void onFileTransferOpen();
   void onOpdsBrowserOpen();

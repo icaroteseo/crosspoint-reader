@@ -15,6 +15,7 @@
 #include <Xtc.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <vector>
 
@@ -24,13 +25,15 @@
 #include "MappedInputManager.h"
 #include "OpdsServerStore.h"
 #include "RecentBooksStore.h"
+#include "activities/weather/WeatherCache.h"
+#include "activities/weather/WeatherIcons.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
 #include "util/BookProgress.h"
 
 int HomeActivity::getMenuItemCount() const {
   int count = 4;                       // File Browser, Library, File transfer, Settings
-  if (hasCalendarEntry()) count += 2;  // Calendar, To-do
+  if (hasCalendarEntry()) count += 3;  // Calendar, To-do, Weather
   if (!recentBooks.empty()) {
     count += recentBooks.size();
   }
@@ -275,6 +278,9 @@ void HomeActivity::onEnter() {
     continueReadingProgress = loadBookProgress(recentBooks.front().path);
   }
 
+  weatherKnown = false;
+  if (hasCalendarEntry()) loadWeatherSummary();
+
   const auto base = static_cast<int>(recentBooks.size());
   selectorIndex = initialMenuItem == HomeMenuItem::NONE
                       ? 0
@@ -352,6 +358,9 @@ void HomeActivity::loop() {
         break;
       case HomeMenuItem::TODO:
         onTodoOpen();
+        break;
+      case HomeMenuItem::WEATHER:
+        onWeatherOpen();
         break;
       case HomeMenuItem::PLUGINS:
         onPluginsOpen();
@@ -577,6 +586,11 @@ void HomeActivity::render(RenderLock&&) {
                  metrics.homeContinueReadingInMenu && !recentBooks.empty() ? recentBooks[0].title.c_str() : nullptr,
                  nullptr, false);
 
+  // The band's centre is free unless the theme puts the book title there.
+  if (weatherKnown && !(metrics.homeContinueReadingInMenu && !recentBooks.empty())) {
+    drawWeatherSummary();
+  }
+
   // Record the tile rect so storeCoverBuffer (called from the theme) knows
   // which sub-region of the framebuffer to snapshot. ~16 KB in Portrait
   // instead of the 48 KB full framebuffer the previous bind captured.
@@ -604,6 +618,8 @@ void HomeActivity::render(RenderLock&&) {
     menuIcons.insert(menuIcons.begin() + 2, Recent);
     menuItems.insert(menuItems.begin() + 3, tr(STR_TODO));
     menuIcons.insert(menuIcons.begin() + 3, Bookmark);
+    menuItems.insert(menuItems.begin() + 4, tr(STR_WEATHER));
+    menuIcons.insert(menuIcons.begin() + 4, Weather);
   }
 
   if (metrics.homeContinueReadingInMenu && !recentBooks.empty()) {
@@ -636,6 +652,35 @@ void HomeActivity::render(RenderLock&&) {
   }
 }
 
+// Reads the stored forecast only; Home never uses the network. Without a clock
+// the right hour is unknown, so nothing is shown.
+void HomeActivity::loadWeatherSummary() {
+  const int64_t now = weathercache::nowEpoch();
+  if (now <= 0) return;
+  // About 2.5 KB, needed only while picking one hour out of it.
+  auto forecast = makeUniqueNoThrow<weather::WeatherData>();
+  if (!forecast) return;
+  if (weathercache::loadActive(*forecast) != weathercache::LoadResult::READY) return;
+  const weather::Sample* sample = weather::sampleAt(*forecast, now);
+  if (!sample) return;
+  weatherTemp = sample->temp;
+  weatherIcon = weather::iconFor(weather::conditionFromCode(sample->code), sample->isDay);
+  weatherKnown = true;
+}
+
+// Sits on the status line, between the clock and the battery.
+void HomeActivity::drawWeatherSummary() const {
+  constexpr int iconSize = 20;
+  constexpr int gap = 5;
+  char temp[8];
+  snprintf(temp, sizeof(temp), "%d°", static_cast<int>(weatherTemp));
+  const int textWidth = renderer.getTextWidth(SMALL_FONT_ID, temp);
+  const int x = (renderer.getScreenWidth() - iconSize - gap - textWidth) / 2;
+  const int centreY = BaseTheme::HEADER_STATUS_TOP + BaseTheme::HEADER_STATUS_HEIGHT / 2;
+  weathericons::draw(renderer, weatherIcon, x, centreY - iconSize / 2, iconSize);
+  renderer.drawText(SMALL_FONT_ID, x + iconSize + gap, centreY - renderer.getLineHeight(SMALL_FONT_ID) / 2, temp);
+}
+
 void HomeActivity::onRecentBookSelected(const std::string& path) { activityManager.goToReader(path); }
 
 void HomeActivity::onFileBrowserOpen() { activityManager.goToFileBrowser(); }
@@ -645,6 +690,8 @@ void HomeActivity::onLibraryOpen() { activityManager.goToLibrary(); }
 void HomeActivity::onCalendarOpen() { activityManager.goToCalendar(); }
 
 void HomeActivity::onTodoOpen() { activityManager.goToTodo(); }
+
+void HomeActivity::onWeatherOpen() { activityManager.goToWeather(); }
 
 void HomeActivity::onSettingsOpen() { activityManager.goToSettings(); }
 

@@ -24,6 +24,7 @@ enum class HomeMenuItem {
   LIBRARY,
   CALENDAR,
   TODO,
+  WEATHER,
   PLUGINS,
   OPDS_BROWSER,
   FILE_TRANSFER,
@@ -103,6 +104,7 @@ class ActivityManager {
   void goToLibrary();
   void goToCalendar();
   void goToTodo();
+  void goToWeather();
   void goToBrowser();
   void goToPlugins();
   void goToReader(std::string path, bool allowFastInitialRefresh = false);
