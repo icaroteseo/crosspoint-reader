@@ -54,3 +54,34 @@ Los cambios no llegan a la URL hasta que haces **Implementar → Gestionar imple
 ```
 
 `s`/`e` son hora local; en eventos de todo el día (`a: 1`) son fechas y `e` es el día siguiente al último. `l`, `d` y `c` son opcionales.
+
+## Tareas (Google Tasks)
+
+El mismo script entrega las tareas abiertas de la cuenta para la pantalla **Tareas** del X4, y marca como completadas las que se tachan en el X4.
+
+1. En el editor, pulsa **+** junto a **Servicios**, elige **Tasks API** y pulsa **Añadir**.
+2. Ejecuta la función `previewTasks` y acepta el permiso de tareas.
+3. Publica una versión nueva (ver "Después de editar el script").
+
+La URL es la misma. El X4 le añade los parámetros:
+
+- `&what=tasks`: devuelve las tareas.
+- `&what=tasks&done=LISTA:TAREA,LISTA:TAREA`: además completa esas tareas (y sus subtareas abiertas). Las que ya no existen se ignoran.
+
+Con esto la URL ya no es de solo lectura: quien la tenga puede leer la agenda y las tareas, y completar tareas. No puede crear, editar ni borrar.
+
+```json
+{
+  "v": 1,
+  "gen": 1796467200,
+  "tz": "America/Tijuana",
+  "lists": [
+    {"id": "LISTA_ID", "n": "Mis tareas", "t": [
+      {"id": "TAREA_ID", "t": "Comprar despensa", "d": "2026-12-05", "n": "Notas"},
+      {"id": "SUB_ID", "t": "Leche", "p": "TAREA_ID"}
+    ]}
+  ]
+}
+```
+
+Solo tareas abiertas y con título. `d` (fecha de vencimiento), `n` (notas) y `p` (id de la tarea madre, en subtareas) son opcionales.

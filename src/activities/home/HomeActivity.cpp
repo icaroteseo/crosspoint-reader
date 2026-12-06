@@ -29,8 +29,8 @@
 #include "util/BookProgress.h"
 
 int HomeActivity::getMenuItemCount() const {
-  int count = 4;  // File Browser, Library, File transfer, Settings
-  if (hasCalendarEntry()) count++;
+  int count = 4;                       // File Browser, Library, File transfer, Settings
+  if (hasCalendarEntry()) count += 2;  // Calendar, To-do
   if (!recentBooks.empty()) {
     count += recentBooks.size();
   }
@@ -350,6 +350,9 @@ void HomeActivity::loop() {
       case HomeMenuItem::CALENDAR:
         onCalendarOpen();
         break;
+      case HomeMenuItem::TODO:
+        onTodoOpen();
+        break;
       case HomeMenuItem::PLUGINS:
         onPluginsOpen();
         break;
@@ -584,6 +587,8 @@ void HomeActivity::render(RenderLock&&) {
   if (hasCalendarEntry()) {
     menuItems.insert(menuItems.begin() + 2, tr(STR_CALENDAR));
     menuIcons.insert(menuIcons.begin() + 2, Recent);
+    menuItems.insert(menuItems.begin() + 3, tr(STR_TODO));
+    menuIcons.insert(menuIcons.begin() + 3, Bookmark);
   }
 
   if (metrics.homeContinueReadingInMenu && !recentBooks.empty()) {
@@ -623,6 +628,8 @@ void HomeActivity::onFileBrowserOpen() { activityManager.goToFileBrowser(); }
 void HomeActivity::onLibraryOpen() { activityManager.goToLibrary(); }
 
 void HomeActivity::onCalendarOpen() { activityManager.goToCalendar(); }
+
+void HomeActivity::onTodoOpen() { activityManager.goToTodo(); }
 
 void HomeActivity::onSettingsOpen() { activityManager.goToSettings(); }
 

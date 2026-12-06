@@ -26,7 +26,7 @@ class HomeActivity final : public Activity {
     if (hasPlugins) return HomeMenuItem::PLUGINS;
     return hasOpdsServers ? HomeMenuItem::OPDS_BROWSER : HomeMenuItem::NONE;
   }
-  // The cover grid home has a fixed tab bar, so only the list home offers Calendar.
+  // The cover grid home has a fixed tab bar, so only the list home offers Calendar and To-do.
   bool hasCalendarEntry() const { return !coverGridUi; }
   bool hasContinueReading = false;
   int continueReadingProgress = -1;
@@ -57,6 +57,8 @@ class HomeActivity final : public Activity {
     if (calendar) {
       if (item == HomeMenuItem::CALENDAR) return i;
       ++i;
+      if (item == HomeMenuItem::TODO) return i;
+      ++i;
     }
     if (slot != HomeMenuItem::NONE && item == slot) return i;
     if (item == HomeMenuItem::PLUGINS) return 0;
@@ -74,6 +76,7 @@ class HomeActivity final : public Activity {
     if (idx == i++) return HomeMenuItem::FILE_BROWSER;
     if (idx == i++) return HomeMenuItem::LIBRARY;
     if (calendar && idx == i++) return HomeMenuItem::CALENDAR;
+    if (calendar && idx == i++) return HomeMenuItem::TODO;
     if (slot != HomeMenuItem::NONE && idx == i++) return slot;
     if (idx == i++) return HomeMenuItem::FILE_TRANSFER;
     if (idx == i) return HomeMenuItem::SETTINGS_MENU;
@@ -83,6 +86,7 @@ class HomeActivity final : public Activity {
   void onFileBrowserOpen();
   void onLibraryOpen();
   void onCalendarOpen();
+  void onTodoOpen();
   void onSettingsOpen();
   void onFileTransferOpen();
   void onOpdsBrowserOpen();

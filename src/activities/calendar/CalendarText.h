@@ -20,6 +20,9 @@ void formatMonthYear(int year, int month, char* out, size_t outSize);
 // "30 Nov - 6 Dec 2026": month names cut to three letters.
 void formatWeekRange(int32_t firstDay, char* out, size_t outSize);
 
+// "5 Dec": day of month and the month name cut to three letters.
+void formatShortDate(int32_t day, char* out, size_t outSize);
+
 // Short weekday name for `day` ("Mon").
 void shortWeekday(int32_t day, char* out, size_t outSize);
 

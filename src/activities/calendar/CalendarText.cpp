@@ -111,6 +111,13 @@ void formatWeekRange(const int32_t firstDay, char* out, const size_t outSize) {
   }
 }
 
+void formatShortDate(const int32_t day, char* out, const size_t outSize) {
+  const calendar::Date date = calendar::civilFromDays(day);
+  char month[16];
+  shortMonth(date.month, month, sizeof(month));
+  snprintf(out, outSize, "%d %s", date.day, month);
+}
+
 void shortWeekday(const int32_t day, char* out, const size_t outSize) {
   listItem(tr(STR_CALENDAR_WEEKDAYS_SHORT), calendar::weekdayFromMonday(day), out, outSize);
 }
